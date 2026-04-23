@@ -1,0 +1,398 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Roda da Vida - Autoavaliação do Estado Atual</title>
+  <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+  <style>
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      font-family: Arial, Helvetica, sans-serif;
+      background: #f5f7fb;
+      color: #1f2937;
+    }
+    .container {
+      max-width: 1280px;
+      margin: 0 auto;
+      padding: 24px;
+    }
+    .header {
+      background: #ffffff;
+      border-radius: 20px;
+      padding: 24px;
+      box-shadow: 0 8px 24px rgba(15, 23, 42, 0.08);
+      margin-bottom: 24px;
+    }
+    .header h1 {
+      margin: 0 0 8px;
+      font-size: 32px;
+      color: #0f172a;
+    }
+    .header p {
+      margin: 0;
+      color: #475569;
+      line-height: 1.5;
+    }
+    .top-grid {
+      display: grid;
+      grid-template-columns: 2fr 1fr;
+      gap: 24px;
+      margin-bottom: 24px;
+    }
+    .card {
+      background: #ffffff;
+      border-radius: 20px;
+      padding: 24px;
+      box-shadow: 0 8px 24px rgba(15, 23, 42, 0.08);
+    }
+    .card h2 {
+      margin-top: 0;
+      font-size: 22px;
+      color: #0f172a;
+    }
+    .form-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 16px;
+      margin-bottom: 20px;
+    }
+    label {
+      display: block;
+      margin-bottom: 6px;
+      font-size: 14px;
+      font-weight: bold;
+      color: #334155;
+    }
+    input[type="text"], textarea {
+      width: 100%;
+      padding: 10px 12px;
+      border: 1px solid #cbd5e1;
+      border-radius: 12px;
+      font-size: 14px;
+    }
+    textarea {
+      min-height: 90px;
+      resize: vertical;
+    }
+    .chart-wrap {
+      height: 440px;
+    }
+    .summary-box {
+      background: #eff6ff;
+      border-radius: 16px;
+      padding: 16px;
+      margin-bottom: 20px;
+    }
+    .summary-box .number {
+      font-size: 40px;
+      font-weight: bold;
+      color: #1d4ed8;
+    }
+    .tag-list {
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+      margin-bottom: 20px;
+    }
+    .tag {
+      padding: 10px 12px;
+      border-radius: 12px;
+      font-size: 14px;
+    }
+    .low { background: #fff1f2; color: #9f1239; }
+    .high { background: #ecfdf5; color: #065f46; }
+    .buttons {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px;
+    }
+    button {
+      border: none;
+      border-radius: 14px;
+      padding: 12px 16px;
+      font-size: 14px;
+      font-weight: bold;
+      cursor: pointer;
+    }
+    .primary {
+      background: #2563eb;
+      color: white;
+    }
+    .secondary {
+      background: white;
+      color: #334155;
+      border: 1px solid #cbd5e1;
+    }
+    .dimensions-grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 16px;
+    }
+    .dimension-card {
+      border: 1px solid #e2e8f0;
+      border-radius: 18px;
+      padding: 16px;
+      background: #fff;
+    }
+    .dimension-title {
+      font-weight: bold;
+      font-size: 15px;
+      margin-bottom: 10px;
+      color: #0f172a;
+    }
+    .range-row {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      margin-bottom: 12px;
+    }
+    .range-row input[type="range"] {
+      width: 100%;
+    }
+    .score-badge {
+      width: 34px;
+      text-align: center;
+      font-weight: bold;
+      color: #1d4ed8;
+    }
+    .footer-note {
+      margin-top: 24px;
+      font-size: 13px;
+      color: #64748b;
+      line-height: 1.5;
+    }
+    @media (max-width: 1024px) {
+      .top-grid { grid-template-columns: 1fr; }
+      .dimensions-grid { grid-template-columns: repeat(2, 1fr); }
+    }
+    @media (max-width: 640px) {
+      .form-grid, .dimensions-grid { grid-template-columns: 1fr; }
+      .header h1 { font-size: 26px; }
+      .chart-wrap { height: 360px; }
+    }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <div class="header">
+      <h1>Roda da Vida: Autoavaliação do Estado Atual</h1>
+      <p>Avalie cada dimensão de 0 a 10, sendo 0 = insatisfação e 10 = satisfação plena. Ao final, observe o gráfico, identifique os pontos que precisam de mais atenção e reflita sobre prioridades de melhoria.</p>
+    </div>
+
+    <div class="top-grid">
+      <div class="card">
+        <h2>Visualização da Roda da Vida</h2>
+        <div class="form-grid">
+          <div>
+            <label for="studentName">Nome do aluno(a)</label>
+            <input id="studentName" type="text" placeholder="Digite o nome" />
+          </div>
+          <div>
+            <label for="className">Turma</label>
+            <input id="className" type="text" placeholder="Digite a turma" />
+          </div>
+        </div>
+        <div class="chart-wrap">
+          <canvas id="wheelChart"></canvas>
+        </div>
+      </div>
+
+      <div class="card">
+        <h2>Resumo da Avaliação</h2>
+        <div class="summary-box">
+          <div style="font-size: 14px; color: #475569;">Média geral</div>
+          <div class="number" id="averageValue">5.0</div>
+        </div>
+
+        <div>
+          <div style="font-size: 14px; font-weight: bold; margin-bottom: 8px;">Dimensões com menor nota</div>
+          <div class="tag-list" id="lowestList"></div>
+        </div>
+
+        <div>
+          <div style="font-size: 14px; font-weight: bold; margin-bottom: 8px;">Dimensões com maior nota</div>
+          <div class="tag-list" id="highestList"></div>
+        </div>
+
+        <div class="buttons">
+          <button class="primary" onclick="downloadReport()">Baixar relatório</button>
+          <button class="secondary" onclick="resetForm()">Limpar</button>
+        </div>
+      </div>
+    </div>
+
+    <div class="card">
+      <h2>Preenchimento das Dimensões</h2>
+      <div class="dimensions-grid" id="dimensionsGrid"></div>
+      <div class="footer-note">
+        Esta atividade segue a lógica da Roda da Vida apresentada no livro, permitindo visualizar o nível de satisfação nas diferentes áreas e apoiar a definição de prioridades e plano de ação.
+      </div>
+    </div>
+  </div>
+
+  <script>
+    const dimensions = [
+      "Espiritualidade",
+      "Família",
+      "Relação Conjugal",
+      "Saúde e Bem-Estar",
+      "Social e Lazer",
+      "Financeiro",
+      "Profissional",
+      "Desenvolvimento Pessoal",
+      "Realização e Propósito",
+      "Equilíbrio Emocional"
+    ];
+
+    const scores = {};
+    const notes = {};
+    dimensions.forEach(d => {
+      scores[d] = 5;
+      notes[d] = "";
+    });
+
+    const dimensionsGrid = document.getElementById("dimensionsGrid");
+
+    dimensions.forEach((dimension, index) => {
+      const card = document.createElement("div");
+      card.className = "dimension-card";
+      card.innerHTML = `
+        <div class="dimension-title">${dimension}</div>
+        <div class="range-row">
+          <input type="range" min="0" max="10" step="1" value="5" id="range-${index}">
+          <div class="score-badge" id="score-${index}">5</div>
+        </div>
+        <label for="note-${index}">Observação</label>
+        <textarea id="note-${index}" placeholder="Registre uma percepção sobre esta dimensão"></textarea>
+      `;
+      dimensionsGrid.appendChild(card);
+
+      const range = card.querySelector(`#range-${index}`);
+      const scoreBadge = card.querySelector(`#score-${index}`);
+      const note = card.querySelector(`#note-${index}`);
+
+      range.addEventListener("input", (e) => {
+        const value = Number(e.target.value);
+        scores[dimension] = value;
+        scoreBadge.textContent = value;
+        updateDashboard();
+      });
+
+      note.addEventListener("input", (e) => {
+        notes[dimension] = e.target.value;
+      });
+    });
+
+    const ctx = document.getElementById("wheelChart").getContext("2d");
+    const wheelChart = new Chart(ctx, {
+      type: "radar",
+      data: {
+        labels: dimensions,
+        datasets: [{
+          label: "Nível de satisfação",
+          data: dimensions.map(d => scores[d]),
+          backgroundColor: "rgba(37, 99, 235, 0.22)",
+          borderColor: "rgba(37, 99, 235, 1)",
+          borderWidth: 2,
+          pointBackgroundColor: "rgba(37, 99, 235, 1)",
+          pointRadius: 4
+        }]
+      },
+      options: {
+        responsive: true,
+        maintainAspectRatio: false,
+        scales: {
+          r: {
+            min: 0,
+            max: 10,
+            ticks: { stepSize: 2 },
+            pointLabels: { font: { size: 12 } },
+            grid: { color: "#cbd5e1" },
+            angleLines: { color: "#cbd5e1" }
+          }
+        },
+        plugins: {
+          legend: { display: false }
+        }
+      }
+    });
+
+    function updateDashboard() {
+      wheelChart.data.datasets[0].data = dimensions.map(d => scores[d]);
+      wheelChart.update();
+
+      const values = dimensions.map(d => scores[d]);
+      const average = values.reduce((sum, value) => sum + value, 0) / values.length;
+      document.getElementById("averageValue").textContent = average.toFixed(1);
+
+      const sortedLow = [...dimensions].sort((a, b) => scores[a] - scores[b]).slice(0, 3);
+      const sortedHigh = [...dimensions].sort((a, b) => scores[b] - scores[a]).slice(0, 3);
+
+      const lowestList = document.getElementById("lowestList");
+      const highestList = document.getElementById("highestList");
+      lowestList.innerHTML = "";
+      highestList.innerHTML = "";
+
+      sortedLow.forEach(item => {
+        const div = document.createElement("div");
+        div.className = "tag low";
+        div.textContent = `${item} — ${scores[item]}`;
+        lowestList.appendChild(div);
+      });
+
+      sortedHigh.forEach(item => {
+        const div = document.createElement("div");
+        div.className = "tag high";
+        div.textContent = `${item} — ${scores[item]}`;
+        highestList.appendChild(div);
+      });
+    }
+
+    function downloadReport() {
+      const studentName = document.getElementById("studentName").value || "Não informado";
+      const className = document.getElementById("className").value || "Não informada";
+      const average = document.getElementById("averageValue").textContent;
+
+      const content = [
+        "RODA DA VIDA – AUTOAVALIAÇÃO DO ESTADO ATUAL",
+        "",
+        `Aluno(a): ${studentName}`,
+        `Turma: ${className}`,
+        `Média geral: ${average}`,
+        "",
+        "DIMENSÕES E NOTAS:",
+        ...dimensions.map(d => `- ${d}: ${scores[d]} | Observação: ${notes[d] || "Sem observação"}`),
+        "",
+        "REFLEXÃO FINAL:",
+        "Quais áreas precisam de mais atenção?",
+        "Quais ações podem ser iniciadas a partir desta autoavaliação?"
+      ].join("\n");
+
+      const blob = new Blob([content], { type: "text/plain;charset=utf-8" });
+      const url = URL.createObjectURL(blob);
+      const link = document.createElement("a");
+      link.href = url;
+      link.download = "roda_da_vida_autoavaliacao.txt";
+      link.click();
+      URL.revokeObjectURL(url);
+    }
+
+    function resetForm() {
+      document.getElementById("studentName").value = "";
+      document.getElementById("className").value = "";
+      dimensions.forEach((dimension, index) => {
+        scores[dimension] = 5;
+        notes[dimension] = "";
+        document.getElementById(`range-${index}`).value = 5;
+        document.getElementById(`score-${index}`).textContent = 5;
+        document.getElementById(`note-${index}`).value = "";
+      });
+      updateDashboard();
+    }
+
+    updateDashboard();
+  </script>
+</body>
+</html>
